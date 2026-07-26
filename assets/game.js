@@ -15,7 +15,60 @@
       H: { dr: 0, dc: 0, glyph: "•" }
     };
 
+    const TUTORIAL_COUNT = 3;
+
     const levelSpecs = [
+      {
+        id: "tutorial-1",
+        tutorialStep: 1,
+        preset: true,
+        size: 2,
+        roots: [0],
+        initialNotes: [0, 1, 2, 3],
+        solutionDirs: ["H", "W", "N", "W"],
+        initialDirs: ["H", "W", "N", "N"],
+        beats: 1,
+        editableIndices: [3],
+        title: "Follow the Arrow",
+        copy: "An arrow means: copy the neighbour it points towards when the beat sounds.",
+        task: "Tap the glowing listener once so its arrow points left. Then press Run murmur.",
+        startMessage: "Step 1: tap the glowing listener in the lower-right corner.",
+        hint: "Its target is a green diamond, so it should listen to the green diamond on its left."
+      },
+      {
+        id: "tutorial-2",
+        tutorialStep: 2,
+        preset: true,
+        size: 3,
+        roots: [4],
+        initialNotes: [1, 2, 3, 0, 0, 1, 2, 3, 1],
+        solutionDirs: ["E", "S", "W", "E", "H", "W", "N", "N", "N"],
+        initialDirs: ["E", "E", "W", "E", "H", "W", "N", "N", "N"],
+        beats: 2,
+        editableIndices: [1],
+        title: "Pass It On",
+        copy: "Voices can travel through a chain. Everyone copies at the same time on each beat.",
+        task: "Turn the glowing arrow down towards the ringed soloist, then run the two-beat murmur.",
+        startMessage: "Step 2: point the glowing listener down towards the soloist.",
+        hint: "The top-middle listener should point down. Its neighbours will pass that voice onwards on beat two."
+      },
+      {
+        id: "tutorial-3",
+        tutorialStep: 3,
+        preset: true,
+        size: 3,
+        roots: [0, 8],
+        initialNotes: [0, 1, 2, 3, 1, 2, 3, 2, 3],
+        solutionDirs: ["H", "W", "W", "N", "W", "S", "N", "E", "H"],
+        initialDirs: ["H", "W", "W", "N", "S", "N", "N", "E", "H"],
+        beats: 2,
+        editableIndices: [4, 5],
+        title: "Two Voices",
+        copy: "Two soloists now share the board. Each listener must eventually lead to the right one.",
+        task: "Turn both glowing listeners once: the middle one left, and the middle-right one down. Then run the murmur.",
+        startMessage: "Step 3: redirect the two glowing listeners towards the correct soloists.",
+        hint: "The centre belongs to the red circle on the left. The listener beside it belongs to the purple star below."
+      },
       { seed: 12031, size: 3, roots: [4], mutations: 2, title: "First Voice", copy: "One steady soloist sits at the centre. Let its voice travel through every listener.", hint: "Trace the arrows backwards from the ringed soloist." },
       { seed: 66109, size: 3, roots: [0, 8], mutations: 2, title: "Two Corners", copy: "Two voices share the room. Preserve both sides of the final chorus.", hint: "A listener only needs a route to the correct soloist, not necessarily a direct one." },
       { seed: 43187, size: 4, roots: [4, 11], mutations: 3, title: "Crossed Whispers", copy: "Two murmurs cross the middle. Repair the broken routes before they overwrite one another.", hint: "Compare the target colours with the nearest soloist." },
@@ -34,6 +87,10 @@
       levelEyebrow: document.getElementById("levelEyebrow"),
       levelTitle: document.getElementById("levelTitle"),
       levelCopy: document.getElementById("levelCopy"),
+      taskText: document.getElementById("taskText"),
+      mobileTask: document.getElementById("mobileTask"),
+      hintButton: document.getElementById("hintButton"),
+      hintText: document.getElementById("hintText"),
       gridStat: document.getElementById("gridStat"),
       beatStat: document.getElementById("beatStat"),
       sourceStat: document.getElementById("sourceStat"),
@@ -65,6 +122,7 @@
       solved: false,
       soundOn: true,
       audioContext: null,
+      audioBus: null,
       selectedIndex: null
     };
 
@@ -263,6 +321,47 @@
       };
     }
 
+    function buildPresetPuzzle(spec) {
+      const rootSet = new Set(spec.roots);
+      const target = simulate(spec.initialNotes, spec.solutionDirs, spec.beats, spec.size);
+      const budget = spec.initialDirs.reduce((count, dir, index) => count + (dir !== spec.solutionDirs[index] ? 1 : 0), 0);
+      return {
+        id: spec.id,
+        seed: spec.id,
+        size: spec.size,
+        roots: [...spec.roots],
+        rootSet,
+        initialNotes: [...spec.initialNotes],
+        initialDirs: [...spec.initialDirs],
+        solutionDirs: [...spec.solutionDirs],
+        target,
+        beats: spec.beats,
+        budget,
+        title: spec.title,
+        copy: spec.copy,
+        task: spec.task,
+        startMessage: spec.startMessage,
+        hint: spec.hint,
+        tutorialStep: spec.tutorialStep,
+        editableSet: new Set(spec.editableIndices || []),
+        isRandom: false
+      };
+    }
+
+    function levelSpecId(spec) {
+      return spec.id || `level-${spec.seed}`;
+    }
+
+    function createPuzzle(spec) {
+      return spec.preset ? buildPresetPuzzle(spec) : generatePuzzle(spec);
+    }
+
+    function isEditable(index) {
+      if (game.puzzle.rootSet.has(index)) return false;
+      if (!game.puzzle.editableSet) return true;
+      return game.puzzle.editableSet.has(index);
+    }
+
     function countRedirects() {
       return game.dirs.reduce((count, dir, index) => count + (dir !== game.puzzle.initialDirs[index] ? 1 : 0), 0);
     }
@@ -299,7 +398,10 @@
       levelSpecs.forEach((spec, index) => {
         const option = document.createElement("option");
         option.value = String(index);
-        option.textContent = `${completed.has(`level-${spec.seed}`) ? "✓ " : ""}${index + 1}. ${spec.title}`;
+        const label = spec.tutorialStep
+          ? `Tutorial ${spec.tutorialStep}: ${spec.title}`
+          : `Puzzle ${index - TUTORIAL_COUNT + 1}: ${spec.title}`;
+        option.textContent = `${completed.has(levelSpecId(spec)) ? "✓ " : ""}${label}`;
         els.levelSelect.appendChild(option);
       });
       if (game.isRandom) {
@@ -316,8 +418,9 @@
     function loadLevel(index) {
       game.levelIndex = Math.max(0, Math.min(levelSpecs.length - 1, index));
       game.isRandom = false;
-      const spec = { ...levelSpecs[game.levelIndex], id: `level-${levelSpecs[game.levelIndex].seed}` };
-      setPuzzle(generatePuzzle(spec));
+      const baseSpec = levelSpecs[game.levelIndex];
+      const spec = { ...baseSpec, id: levelSpecId(baseSpec) };
+      setPuzzle(createPuzzle(spec));
     }
 
     function loadRandomPuzzle() {
@@ -354,7 +457,7 @@
       game.selectedIndex = null;
       populateLevelSelect();
       renderAll();
-      setStatus("Tap a creature to turn its listening arrow.");
+      setStatus(puzzle.startMessage || "Turn only the arrows you need, then run the murmur.");
     }
 
     function renderAll() {
@@ -367,9 +470,20 @@
 
     function renderInfo() {
       const puzzle = game.puzzle;
-      els.levelEyebrow.textContent = game.isRandom ? `Seed ${puzzle.seed}` : `Level ${game.levelIndex + 1} of ${levelSpecs.length}`;
+      els.levelEyebrow.textContent = game.isRandom
+        ? `Seed ${puzzle.seed}`
+        : puzzle.tutorialStep
+          ? `Tutorial ${puzzle.tutorialStep} of ${TUTORIAL_COUNT}`
+          : `Puzzle ${game.levelIndex - TUTORIAL_COUNT + 1} of ${levelSpecs.length - TUTORIAL_COUNT}`;
       els.levelTitle.textContent = puzzle.title;
       els.levelCopy.textContent = puzzle.copy;
+      const task = puzzle.task || `Turn no more than ${puzzle.budget} arrow${puzzle.budget === 1 ? "" : "s"}, then run ${puzzle.beats} beat${puzzle.beats === 1 ? "" : "s"}. Make the final board match the target chorus.`;
+      els.taskText.textContent = task;
+      els.mobileTask.textContent = task;
+      els.hintText.textContent = puzzle.hint || "Follow each arrow chain backwards from the target region to a ringed soloist.";
+      els.hintText.hidden = true;
+      els.hintButton.textContent = "Show hint";
+      els.hintButton.setAttribute("aria-expanded", "false");
       els.gridStat.textContent = `${puzzle.size}×${puzzle.size}`;
       els.beatStat.textContent = puzzle.beats;
       els.sourceStat.textContent = puzzle.roots.length;
@@ -460,6 +574,13 @@
           listener.className = "listener";
           listener.setAttribute("aria-hidden", "true");
           button.appendChild(listener);
+          if (puzzle.tutorialStep && puzzle.editableSet?.has(index)) {
+            const guide = document.createElement("span");
+            guide.className = "guide-mark";
+            guide.textContent = "tap";
+            guide.setAttribute("aria-hidden", "true");
+            button.appendChild(guide);
+          }
         }
 
         button.addEventListener("click", () => rotateListener(index));
@@ -483,10 +604,11 @@
         const isSource = puzzle.rootSet.has(index);
         const redirected = game.dirs[index] !== puzzle.initialDirs[index];
         const button = els.board.children[index];
-        button.className = `creature note-${note}${isSource ? " source" : ""}${redirected ? " changed" : ""}${changedSet.has(index) ? " heard" : ""}`;
-        button.disabled = game.running || isSource;
+        const editable = isEditable(index);
+        button.className = `creature note-${note}${isSource ? " source" : ""}${editable ? " editable" : " locked"}${puzzle.tutorialStep && editable ? " guided" : ""}${redirected ? " changed" : ""}${changedSet.has(index) ? " heard" : ""}`;
+        button.disabled = game.running || !editable;
         button.setAttribute("aria-label", creatureAria(index));
-        button.title = isSource ? "Soloist: keeps its own voice" : "Tap to turn this listening arrow";
+        button.title = isSource ? "Soloist: keeps its own voice" : editable ? "Tap to turn this listening arrow" : "Already listening correctly";
         button.querySelector(".note-glyph").textContent = NOTES[note].glyph;
 
         if (!isSource) {
@@ -503,7 +625,7 @@
     }
 
     function previewListener(index, on) {
-      if (game.running || game.puzzle.rootSet.has(index)) return;
+      if (game.running || !isEditable(index)) return;
       const source = els.board.querySelector(`[data-index="${index}"]`);
       const neighbour = neighbourIndex(index, game.dirs[index], game.puzzle.size);
       const target = els.board.querySelector(`[data-index="${neighbour}"]`);
@@ -512,7 +634,7 @@
     }
 
     function rotateListener(index) {
-      if (game.running || game.puzzle.rootSet.has(index)) return;
+      if (game.running || !isEditable(index)) return;
       if (game.simulated) {
         game.states = [...game.puzzle.initialNotes];
         game.simulated = false;
@@ -543,7 +665,13 @@
       game.history.push({ index, previous, next });
       renderBoard();
       renderMeter();
-      setStatus(`${countRedirects()} redirect${countRedirects() === 1 ? "" : "s"} set. Run the murmur when ready.`);
+      const redirects = countRedirects();
+      if (game.puzzle.tutorialStep && redirects === game.puzzle.budget) {
+        setStatus("Good. Now press Run murmur.", "success");
+      } else {
+        setStatus(`${redirects} redirect${redirects === 1 ? "" : "s"} set. Run the murmur when ready.`);
+      }
+      playTurnCue(game.states[index]);
       updateControls();
     }
 
@@ -575,7 +703,7 @@
       renderMeter();
       els.runButton.textContent = "Run murmur";
       els.runButton.classList.remove("success-action");
-      setStatus("Puzzle reset. Tap a creature to redirect it.");
+      setStatus(game.puzzle.startMessage || "Puzzle reset. Turn only the arrows you need.");
       updateControls();
     }
 
@@ -597,6 +725,7 @@
       }
 
       game.running = true;
+      if (game.soundOn) ensureAudio();
       game.simulated = true;
       game.states = [...game.puzzle.initialNotes];
       renderBoard();
@@ -611,8 +740,8 @@
         const changedIndices = nextStates.map((state, index) => state !== oldStates[index] ? index : -1).filter(index => index >= 0);
         game.states = nextStates;
         renderBoard(changedIndices);
-        playChord(nextStates);
-        await sleep(560);
+        playMurmur(nextStates);
+        await sleep(650);
       }
 
       game.running = false;
@@ -630,7 +759,9 @@
         playSuccess();
       } else {
         const correct = game.states.filter((note, index) => note === game.puzzle.target[index]).length;
-        setStatus(`${correct} of ${game.states.length} voices match. Tap a creature to revise the opening arrows.`, "fail");
+        setStatus(game.puzzle.tutorialStep
+          ? "Not quite. Reset the tutorial and follow the highlighted instruction once more."
+          : `${correct} of ${game.states.length} voices match. Turn an opening arrow and try again.`, "fail");
         els.runButton.textContent = "Run again";
         els.runButton.classList.remove("success-action");
       }
@@ -652,42 +783,188 @@
         if (!AudioContext) return null;
         game.audioContext = new AudioContext();
       }
+      if (!game.audioBus) game.audioBus = createAudioBus(game.audioContext);
       if (game.audioContext.state === "suspended") game.audioContext.resume();
       return game.audioContext;
     }
 
-    function playTone(frequency, startOffset = 0, duration = 0.18, volume = 0.025) {
+    function createAudioBus(ctx) {
+      const master = ctx.createGain();
+      const compressor = ctx.createDynamicsCompressor();
+      const ambienceInput = ctx.createGain();
+      const delay = ctx.createDelay(1);
+      const delayFilter = ctx.createBiquadFilter();
+      const feedback = ctx.createGain();
+      const wet = ctx.createGain();
+
+      master.gain.value = 0.72;
+      compressor.threshold.value = -20;
+      compressor.knee.value = 16;
+      compressor.ratio.value = 3;
+      compressor.attack.value = 0.01;
+      compressor.release.value = 0.22;
+
+      delay.delayTime.value = 0.19;
+      delayFilter.type = "lowpass";
+      delayFilter.frequency.value = 2300;
+      delayFilter.Q.value = 0.25;
+      feedback.gain.value = 0.17;
+      wet.gain.value = 0.20;
+
+      ambienceInput.connect(delay);
+      delay.connect(delayFilter);
+      delayFilter.connect(feedback).connect(delay);
+      delayFilter.connect(wet).connect(master);
+      master.connect(compressor).connect(ctx.destination);
+
+      return { master, ambienceInput };
+    }
+
+    function connectMusicalVoice(node, pan = 0, ambience = 0.18) {
+      const ctx = ensureAudio();
+      if (!ctx || !game.audioBus) return;
+      const panner = typeof ctx.createStereoPanner === "function" ? ctx.createStereoPanner() : null;
+      const send = ctx.createGain();
+      send.gain.value = ambience;
+
+      if (panner) {
+        panner.pan.value = pan;
+        node.connect(panner);
+        panner.connect(game.audioBus.master);
+        panner.connect(send).connect(game.audioBus.ambienceInput);
+      } else {
+        node.connect(game.audioBus.master);
+        node.connect(send).connect(game.audioBus.ambienceInput);
+      }
+    }
+
+    function playMalletTone(frequency, startOffset = 0, duration = 0.58, volume = 0.04, pan = 0, brightness = 0.5) {
       const ctx = ensureAudio();
       if (!ctx) return;
       const start = ctx.currentTime + startOffset;
-      const oscillator = ctx.createOscillator();
-      const gain = ctx.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(frequency, start);
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(volume, start + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-      oscillator.connect(gain).connect(ctx.destination);
-      oscillator.start(start);
-      oscillator.stop(start + duration + 0.03);
+      const fundamental = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const fundamentalGain = ctx.createGain();
+      const overtoneGain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const envelope = ctx.createGain();
+
+      fundamental.type = "sine";
+      overtone.type = "sine";
+      fundamental.frequency.setValueAtTime(frequency * 1.012, start);
+      fundamental.frequency.exponentialRampToValueAtTime(frequency, start + 0.055);
+      overtone.frequency.setValueAtTime(frequency * 2.006, start);
+      fundamentalGain.gain.value = 1;
+      overtoneGain.gain.value = 0.10 + brightness * 0.12;
+
+      filter.type = "lowpass";
+      filter.Q.value = 0.65;
+      filter.frequency.setValueAtTime(2500 + brightness * 1800, start);
+      filter.frequency.exponentialRampToValueAtTime(1050 + brightness * 650, start + duration);
+
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(volume, start + 0.018);
+      envelope.gain.exponentialRampToValueAtTime(volume * 0.34, start + Math.min(0.16, duration * 0.36));
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      fundamental.connect(fundamentalGain).connect(filter);
+      overtone.connect(overtoneGain).connect(filter);
+      filter.connect(envelope);
+      connectMusicalVoice(envelope, pan, 0.16 + brightness * 0.08);
+
+      fundamental.start(start);
+      overtone.start(start);
+      fundamental.stop(start + duration + 0.04);
+      overtone.stop(start + duration + 0.04);
     }
 
-    function playChord(states) {
+    function playWarmPad(frequency, startOffset = 0, duration = 0.66, volume = 0.012, pan = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const start = ctx.currentTime + startOffset;
+      const oscillatorA = ctx.createOscillator();
+      const oscillatorB = ctx.createOscillator();
+      const mixA = ctx.createGain();
+      const mixB = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const envelope = ctx.createGain();
+
+      oscillatorA.type = "sine";
+      oscillatorB.type = "triangle";
+      oscillatorA.frequency.value = frequency;
+      oscillatorB.frequency.value = frequency;
+      oscillatorA.detune.value = -4;
+      oscillatorB.detune.value = 4;
+      mixA.gain.value = 0.75;
+      mixB.gain.value = 0.25;
+
+      filter.type = "lowpass";
+      filter.frequency.value = 720;
+      filter.Q.value = 0.4;
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.linearRampToValueAtTime(volume, start + 0.11);
+      envelope.gain.setValueAtTime(volume * 0.82, start + duration * 0.48);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      oscillatorA.connect(mixA).connect(filter);
+      oscillatorB.connect(mixB).connect(filter);
+      filter.connect(envelope);
+      connectMusicalVoice(envelope, pan, 0.28);
+
+      oscillatorA.start(start);
+      oscillatorB.start(start);
+      oscillatorA.stop(start + duration + 0.05);
+      oscillatorB.stop(start + duration + 0.05);
+    }
+
+    function playMurmur(states) {
       if (!game.soundOn) return;
       const counts = states.reduce((acc, note) => {
         acc[note] = (acc[note] || 0) + 1;
         return acc;
       }, {});
-      Object.keys(counts).forEach((key, index) => {
-        const note = Number(key);
-        const weight = Math.min(1, counts[note] / states.length + 0.2);
-        playTone(NOTES[note].frequency, index * 0.018, 0.17, 0.018 * weight);
+      const notes = Object.keys(counts).map(Number).sort((a, b) => a - b);
+      const total = states.length;
+
+      notes.forEach((note, index) => {
+        const share = counts[note] / total;
+        const pan = notes.length === 1 ? 0 : -0.42 + (index / Math.max(1, notes.length - 1)) * 0.84;
+        const stagger = index * 0.026;
+        playMalletTone(
+          NOTES[note].frequency,
+          stagger,
+          0.54,
+          0.026 + Math.sqrt(share) * 0.035,
+          pan,
+          0.34 + note * 0.12
+        );
       });
+
+      const lowestNote = notes[0] ?? 0;
+      playWarmPad(NOTES[lowestNote].frequency * 0.5, 0.01, 0.62, 0.0095, 0);
+    }
+
+    function playTurnCue(note = 0) {
+      if (!game.soundOn) return;
+      const safeNote = Number.isInteger(note) ? note : 0;
+      playMalletTone(NOTES[safeNote].frequency * 2, 0, 0.19, 0.018, 0, 0.74);
     }
 
     function playSuccess() {
       if (!game.soundOn) return;
-      [0, 2, 3].forEach((note, i) => playTone(NOTES[note].frequency * (i === 2 ? 2 : 1), i * 0.11, 0.3, 0.027));
+      const phrase = [0, 1, 2, 3, 0];
+      phrase.forEach((note, index) => {
+        playMalletTone(
+          NOTES[note].frequency * (index === phrase.length - 1 ? 2 : 1),
+          index * 0.105,
+          index === phrase.length - 1 ? 0.78 : 0.62,
+          index === phrase.length - 1 ? 0.037 : 0.032,
+          -0.32 + index * 0.16,
+          0.58 + index * 0.05
+        );
+      });
+      playWarmPad(110, 0, 0.95, 0.014, 0);
+      playWarmPad(164.81, 0.08, 0.88, 0.009, 0.12);
     }
 
     function celebrate() {
@@ -710,7 +987,14 @@
       game.soundOn = !game.soundOn;
       els.soundButton.textContent = game.soundOn ? "♪" : "×";
       els.soundButton.setAttribute("aria-label", game.soundOn ? "Turn sound off" : "Turn sound on");
-      if (game.soundOn) playTone(NOTES[2].frequency, 0, 0.12, 0.02);
+      if (game.soundOn) playTurnCue(2);
+    }
+
+    function toggleHint() {
+      const willShow = els.hintText.hidden;
+      els.hintText.hidden = !willShow;
+      els.hintButton.textContent = willShow ? "Hide hint" : "Show hint";
+      els.hintButton.setAttribute("aria-expanded", String(willShow));
     }
 
     function openHelp() {
@@ -721,7 +1005,7 @@
     function closeHelp() {
       els.helpModal.hidden = true;
       els.helpButton.focus();
-      safeStorageSet("murmur-v1-seen-help", "yes");
+      safeStorageSet("murmur-v4-seen-help", "yes");
     }
 
     els.levelSelect.addEventListener("change", event => {
@@ -733,6 +1017,7 @@
     els.resetButton.addEventListener("click", resetPuzzle);
     els.runButton.addEventListener("click", runMurmur);
     els.soundButton.addEventListener("click", toggleSound);
+    els.hintButton.addEventListener("click", toggleHint);
     els.helpButton.addEventListener("click", openHelp);
     els.closeHelpButton.addEventListener("click", closeHelp);
     els.helpModal.addEventListener("click", event => {
@@ -753,4 +1038,4 @@
     });
 
     loadLevel(0);
-    if (!safeStorageGet("murmur-v1-seen-help")) openHelp();
+    if (!safeStorageGet("murmur-v4-seen-help")) openHelp();

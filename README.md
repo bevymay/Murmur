@@ -1,37 +1,35 @@
-# Murmur v3
+# Murmur v5
 
 A small browser puzzle about listening, imitation and delayed propagation.
 
-## Game brief
+## How the game works
 
-Every creature has a voice and listens to one adjacent creature. On each beat, all creatures copy their chosen neighbour simultaneously. Ringed soloists keep their own voices.
+Every creature has a voice and listens to one adjacent creature. Its arrow shows which neighbour it listens to. On each beat, all listeners copy their chosen neighbour simultaneously. Ringed soloists keep their own voices.
 
 The player may redirect only a limited number of listening arrows before running the murmur. After the final beat, the board must match the target chorus.
 
-### Design goals
+## V5 changes
 
-- One simple interaction: tap a creature to rotate its listening direction.
-- Short puzzles suited to phones and browsers.
-- Outcomes that are easy to watch but require forward reasoning.
-- No timer, lives, advertising or virtual currency.
-- Colour-independent note symbols for accessibility.
-- Handcrafted progression plus randomly generated solvable puzzles.
+- Adds three deliberately simple tutorial levels before the original V3 puzzle sequence.
+- Tutorial 1 teaches a single arrow and one beat.
+- Tutorial 2 demonstrates a voice passing through a chain over two beats.
+- Tutorial 3 introduces two soloists and two target regions.
+- Locks already-correct listeners during the tutorial so only the relevant arrows can be changed.
+- Highlights tutorial listeners with a static outline and `tap` marker.
+- Adds a persistent **What to do** card and an optional hint for every puzzle.
+- Rewrites the help screen around arrows, soloists, simultaneous beats and the target chorus.
+- Shows a compact instruction above the board on phones.
+- Replaces the breath-noise sound with a warm musical palette: soft mallet tones, a quiet sustained harmony and a gentle ambient echo.
+- Maps the four voice colours to an A-major-seven chord so each beat forms a consonant miniature chorus.
+- Adds a short musical note when a listener is turned and a five-note resolving phrase when a puzzle is completed.
+- Retains all eight V3 puzzles, random puzzle generation and the V3 Safari rendering fix.
 
 ## Site files
 
-- `index.html` — page structure and metadata
-- `assets/styles.css` — layout and visual design
-- `assets/game.js` — puzzle generation, game state and audio
+- `index.html` — page structure and help content
+- `assets/styles.css` — layout, tutorial highlighting and responsive design
+- `assets/game.js` — puzzle generation, tutorial levels, game state and synthesised audio
 - `assets/murmur-mark.svg` — browser icon
-
-## Performance changes in v2
-
-- Removed continuous animation from every creature.
-- Removed large backdrop-blur effects, which are particularly costly in Safari.
-- Reused board elements instead of destroying and recreating every cell on each beat.
-- Reduced celebration particles.
-- Paused animation and audio when the tab is hidden.
-- Added CSS containment around the puzzle board.
 
 ## Running locally
 
@@ -48,12 +46,3 @@ Then visit `http://localhost:8000`.
 ## Publishing
 
 Upload the contents of this folder to the web root of any ordinary static host. `index.html` must remain alongside the `assets` folder.
-
-
-## V3 Safari layout fix
-
-- Defines an explicit equal-height grid row for every board row.
-- Forces each creature button to fill its grid cell.
-- Removes transforms from creature hover, listening preview and beat feedback.
-- Uses a lightweight outline and opacity pulse instead, avoiding intermittent Safari layer distortion.
-- Retains the low-CPU site structure introduced in V2.

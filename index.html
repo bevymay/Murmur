@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f4efe6" />
   <meta name="description" content="Murmur is a small listening-and-propagation puzzle game for phone and browser." />
   <link rel="icon" href="assets/murmur-mark.svg" type="image/svg+xml" />
-  <title>Murmur</title>
+  <title>Murmur v5</title>
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body>
@@ -33,6 +33,15 @@
           <p class="eyebrow" id="levelEyebrow">Level 1</p>
           <h2 class="level-title" id="levelTitle">First Voice</h2>
           <p class="level-copy" id="levelCopy">Each creature copies the neighbour its arrow points towards. Redirect only what you need.</p>
+        </div>
+
+        <div class="task-card" aria-labelledby="taskHeading">
+          <div class="task-topline">
+            <h3 id="taskHeading">What to do</h3>
+            <button class="text-button" id="hintButton" type="button" aria-expanded="false" aria-controls="hintText">Show hint</button>
+          </div>
+          <p id="taskText">Turn only the arrows that are sending voices the wrong way, then run the murmur.</p>
+          <p class="hint-text" id="hintText" hidden></p>
         </div>
 
         <div class="rule-card" aria-label="Puzzle information">
@@ -64,6 +73,8 @@
           <div class="beat-track" id="beatTrack" aria-label="Beat progress"></div>
         </div>
 
+        <p class="mobile-task" id="mobileTask">Tap the highlighted listener, then run the murmur.</p>
+
         <div class="board-stage">
           <div class="board" id="board"></div>
           <div class="celebration" id="celebration" aria-hidden="true"></div>
@@ -81,15 +92,16 @@
   <div class="modal-backdrop" id="helpModal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
       <h2 id="helpTitle">How to play</h2>
-      <p>Every coloured creature has a voice. On each beat it copies the voice of the adjacent creature its arrow points towards.</p>
-      <ol>
-        <li>Tap a creature to turn its listening arrow.</li>
-        <li>You may redirect only the number shown.</li>
-        <li>Press <strong>Run murmur</strong>. All voices update together.</li>
-        <li>After the last beat, make the board match the target chorus.</li>
-      </ol>
-      <p>Ringed creatures are soloists. They keep their own voice and cannot be redirected. Shapes as well as colours identify each note.</p>
-      <button class="primary-button" id="closeHelpButton" type="button">Begin</button>
+      <p>Your aim is to make the board finish in exactly the same arrangement as the small <strong>Target chorus</strong>.</p>
+
+      <div class="help-rules">
+        <div class="help-rule"><span class="help-symbol">→</span><div><strong>Arrows choose who to copy</strong><p>On every beat, a listener takes the colour and shape of the adjacent creature its arrow points towards.</p></div></div>
+        <div class="help-rule"><span class="help-symbol">◉</span><div><strong>Ringed creatures are soloists</strong><p>A soloist keeps its own voice. Its voice can spread through chains of listeners over several beats.</p></div></div>
+        <div class="help-rule"><span class="help-symbol">••</span><div><strong>Everyone changes together</strong><p>Set your arrows first, then press <strong>Run murmur</strong>. After the final beat, compare the large board with the target.</p></div></div>
+      </div>
+
+      <p>You may change only the number of arrows shown under <strong>redirects</strong>. Colours and shapes both identify each voice.</p>
+      <button class="primary-button" id="closeHelpButton" type="button">Try the tutorial</button>
     </div>
   </div>
 
