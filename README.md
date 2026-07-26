@@ -1,4 +1,4 @@
-# Murmur v5
+# Murmur v6.0
 
 A small browser puzzle about listening, imitation and delayed propagation.
 
@@ -6,29 +6,27 @@ A small browser puzzle about listening, imitation and delayed propagation.
 
 Every creature has a voice and listens to one adjacent creature. Its arrow shows which neighbour it listens to. On each beat, all listeners copy their chosen neighbour simultaneously. Ringed soloists keep their own voices.
 
-The player may redirect only a limited number of listening arrows before running the murmur. After the final beat, the board must match the target chorus.
+The player may redirect only a limited number of listening arrows before starting the murmur. After the final beat, the board must match the target chorus.
 
-## V5 changes
+## V6.0 changes
 
-- Adds three deliberately simple tutorial levels before the original V3 puzzle sequence.
-- Tutorial 1 teaches a single arrow and one beat.
-- Tutorial 2 demonstrates a voice passing through a chain over two beats.
-- Tutorial 3 introduces two soloists and two target regions.
-- Locks already-correct listeners during the tutorial so only the relevant arrows can be changed.
-- Highlights tutorial listeners with a static outline and `tap` marker.
-- Adds a persistent **What to do** card and an optional hint for every puzzle.
-- Rewrites the help screen around arrows, soloists, simultaneous beats and the target chorus.
-- Shows a compact instruction above the board on phones.
-- Replaces the breath-noise sound with a warm musical palette: soft mallet tones, a quiet sustained harmony and a gentle ambient echo.
-- Maps the four voice colours to an A-major-seven chord so each beat forms a consonant miniature chorus.
-- Adds a short musical note when a listener is turned and a five-note resolving phrase when a puzzle is completed.
-- Retains all eight V3 puzzles, random puzzle generation and the V3 Safari rendering fix.
+- Changes the action button to use unambiguous state-specific wording:
+  - **Start murmur** before playing the current arrangement.
+  - **Try murmur again** after an unsuccessful run.
+  - **Next puzzle** after solving a level.
+- Adds a discreet visible `v6.0` badge beside the Murmur title, as well as versioned page metadata.
+- Expands the main sequence from eight to twenty puzzles while preserving all existing tutorials and V3/V5 levels.
+- Adds three more 5×5 puzzles followed by nine 6×6 puzzles with longer routes, tighter redirect budgets and progressively harder target regions.
+- Rebuilds the musical response around a custom glass-and-mallet instrument.
+- Each beat now plays both a consonant chord and a small spatial melody derived from the cells that changed, so different boards create different musical phrases.
+- Adds a light chorus, dual filtered echoes, stereo movement, warmer sustained harmony and a more musical completion phrase.
+- Keeps the audio fully synthesised in the browser with no external files or downloads.
 
 ## Site files
 
 - `index.html` — page structure and help content
 - `assets/styles.css` — layout, tutorial highlighting and responsive design
-- `assets/game.js` — puzzle generation, tutorial levels, game state and synthesised audio
+- `assets/game.js` — puzzle generation, tutorials, level sequence, game state and synthesised audio
 - `assets/murmur-mark.svg` — browser icon
 
 ## Running locally

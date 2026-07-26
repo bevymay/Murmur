@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#f4efe6" />
   <meta name="description" content="Murmur is a small listening-and-propagation puzzle game for phone and browser." />
   <link rel="icon" href="assets/murmur-mark.svg" type="image/svg+xml" />
-  <title>Murmur v5</title>
+  <title>Murmur v6.0</title>
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body>
   <main class="app">
     <header class="topbar">
       <div class="brand-wrap">
-        <h1 class="brand">Murmur</h1>
+        <div class="brand-line"><h1 class="brand">Murmur</h1><span class="version-label" id="versionLabel" aria-label="Version 6.0">v6.0</span></div>
         <p class="tagline">Redirect a whisper. Shape the chorus.</p>
       </div>
       <div class="icon-row">
@@ -40,7 +40,7 @@
             <h3 id="taskHeading">What to do</h3>
             <button class="text-button" id="hintButton" type="button" aria-expanded="false" aria-controls="hintText">Show hint</button>
           </div>
-          <p id="taskText">Turn only the arrows that are sending voices the wrong way, then run the murmur.</p>
+          <p id="taskText">Turn only the arrows that are sending voices the wrong way, then press Start murmur.</p>
           <p class="hint-text" id="hintText" hidden></p>
         </div>
 
@@ -73,7 +73,7 @@
           <div class="beat-track" id="beatTrack" aria-label="Beat progress"></div>
         </div>
 
-        <p class="mobile-task" id="mobileTask">Tap the highlighted listener, then run the murmur.</p>
+        <p class="mobile-task" id="mobileTask">Tap the highlighted listener, then press Start murmur.</p>
 
         <div class="board-stage">
           <div class="board" id="board"></div>
@@ -83,7 +83,7 @@
         <div class="controls">
           <button class="secondary-button" id="undoButton" type="button">Undo</button>
           <button class="secondary-button" id="resetButton" type="button">Reset</button>
-          <button class="primary-button" id="runButton" type="button">Run murmur</button>
+          <button class="primary-button" id="runButton" type="button">Start murmur</button>
         </div>
       </section>
     </section>
@@ -97,7 +97,7 @@
       <div class="help-rules">
         <div class="help-rule"><span class="help-symbol">→</span><div><strong>Arrows choose who to copy</strong><p>On every beat, a listener takes the colour and shape of the adjacent creature its arrow points towards.</p></div></div>
         <div class="help-rule"><span class="help-symbol">◉</span><div><strong>Ringed creatures are soloists</strong><p>A soloist keeps its own voice. Its voice can spread through chains of listeners over several beats.</p></div></div>
-        <div class="help-rule"><span class="help-symbol">••</span><div><strong>Everyone changes together</strong><p>Set your arrows first, then press <strong>Run murmur</strong>. After the final beat, compare the large board with the target.</p></div></div>
+        <div class="help-rule"><span class="help-symbol">••</span><div><strong>Everyone changes together</strong><p>Set your arrows first, then press <strong>Start murmur</strong>. After the final beat, compare the large board with the target.</p></div></div>
       </div>
 
       <p>You may change only the number of arrows shown under <strong>redirects</strong>. Colours and shapes both identify each voice.</p>

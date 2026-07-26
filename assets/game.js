@@ -1,5 +1,7 @@
     "use strict";
 
+    const APP_VERSION = "6.0";
+
     const NOTES = [
       { name: "low", glyph: "●", frequency: 220 },
       { name: "warm", glyph: "▲", frequency: 277.18 },
@@ -31,7 +33,7 @@
         editableIndices: [3],
         title: "Follow the Arrow",
         copy: "An arrow means: copy the neighbour it points towards when the beat sounds.",
-        task: "Tap the glowing listener once so its arrow points left. Then press Run murmur.",
+        task: "Tap the glowing listener once so its arrow points left. Then press Start murmur.",
         startMessage: "Step 1: tap the glowing listener in the lower-right corner.",
         hint: "Its target is a green diamond, so it should listen to the green diamond on its left."
       },
@@ -48,7 +50,7 @@
         editableIndices: [1],
         title: "Pass It On",
         copy: "Voices can travel through a chain. Everyone copies at the same time on each beat.",
-        task: "Turn the glowing arrow down towards the ringed soloist, then run the two-beat murmur.",
+        task: "Turn the glowing arrow down towards the ringed soloist, then start the two-beat murmur.",
         startMessage: "Step 2: point the glowing listener down towards the soloist.",
         hint: "The top-middle listener should point down. Its neighbours will pass that voice onwards on beat two."
       },
@@ -65,7 +67,7 @@
         editableIndices: [4, 5],
         title: "Two Voices",
         copy: "Two soloists now share the board. Each listener must eventually lead to the right one.",
-        task: "Turn both glowing listeners once: the middle one left, and the middle-right one down. Then run the murmur.",
+        task: "Turn both glowing listeners once: the middle one left, and the middle-right one down. Then start the murmur.",
         startMessage: "Step 3: redirect the two glowing listeners towards the correct soloists.",
         hint: "The centre belongs to the red circle on the left. The listener beside it belongs to the purple star below."
       },
@@ -76,7 +78,19 @@
       { seed: 77173, size: 4, roots: [5, 10, 15], mutations: 4, title: "Roundelay", copy: "Three soloists create a staggered pattern. Some voices travel farther than they first appear.", hint: "Follow each arrow chain all the way, not just one step." },
       { seed: 28411, size: 5, roots: [2, 20, 24], mutations: 5, title: "Long Murmur", copy: "A larger gathering needs several beats for a whisper to reach the edge.", hint: "The most distant listeners depend on every link in their chain." },
       { seed: 88237, size: 5, roots: [0, 12, 24], mutations: 5, title: "Diagonal Choir", copy: "Three voices spread diagonally across the group. Untangle the competing paths.", hint: "The central soloist should not swallow both corners." },
-      { seed: 51647, size: 5, roots: [0, 4, 20, 24], mutations: 6, title: "Full Chorus", copy: "Four voices, six redirections and one final patterned chorus.", hint: "Work from the target regions towards their corner soloists." }
+      { seed: 51647, size: 5, roots: [0, 4, 20, 24], mutations: 6, title: "Full Chorus", copy: "Four voices, six redirections and one final patterned chorus.", hint: "Work from the target regions towards their corner soloists." },
+      { seed: 64213, size: 5, roots: [2, 10, 24], mutations: 6, title: "Whispered Steps", copy: "Three voices climb through a set of offset paths. The shortest-looking route is not always the right one.", hint: "Start with the outermost target cells and trace each route inward." },
+      { seed: 90557, size: 5, roots: [0, 4, 12, 20], mutations: 7, title: "Lantern Choir", copy: "Four steady lights cast overlapping pools of sound across the gathering.", hint: "Separate the target into four regions before changing any arrows." },
+      { seed: 33791, size: 5, roots: [1, 18, 23], mutations: 7, title: "Braided Voices", copy: "Three long murmurs weave around one another. Repair the braid without breaking a working strand.", hint: "A correct chain may pass close to the wrong soloist without joining it." },
+      { seed: 71843, size: 6, roots: [0, 5, 30, 35], mutations: 8, title: "Echo Chamber", copy: "A larger room and four corner soloists create a broad, resonant pattern.", hint: "Secure the four corners first, then inspect the crossings near the centre." },
+      { seed: 49327, size: 6, roots: [5, 16, 30], mutations: 8, title: "Turning Tide", copy: "Three voices sweep across the board in uneven waves, changing direction more than once.", hint: "Look for listeners that send a whole downstream region towards the wrong colour." },
+      { seed: 86419, size: 6, roots: [2, 15, 20, 33], mutations: 9, title: "Counterpoint", copy: "Four independent lines answer one another. Each redirection alters more than the cell beneath it.", hint: "Prefer arrows high in a chain: one correction can restore several later voices." },
+      { seed: 25163, size: 6, roots: [0, 17, 31], mutations: 9, title: "Secret Passage", copy: "Some voices reach their destination by paths hidden behind neighbouring colour regions.", hint: "Do not assume adjacent matching colours belong to the same soloist." },
+      { seed: 97631, size: 6, roots: [1, 11, 24, 34], mutations: 10, title: "The Long Reply", copy: "A question begins in one corner and is answered several beats later across the room.", hint: "Check the deepest chains first; one wrong turn there may only appear on the final beat." },
+      { seed: 58271, size: 6, roots: [4, 13, 22, 35], mutations: 10, title: "Tangled Refrain", copy: "A familiar refrain returns in four colours, but its routes have become tightly knotted.", hint: "Mark out each soloist's final territory mentally, then repair its boundary arrows." },
+      { seed: 41983, size: 6, roots: [0, 19, 32], mutations: 11, title: "Deep Listening", copy: "Three distant soloists depend on long chains and careful timing. Small mistakes travel far.", hint: "Work backwards from cells that are still wrong after the last beat." },
+      { seed: 73529, size: 6, roots: [3, 12, 23, 31], mutations: 11, title: "Many Paths", copy: "Four voices take several plausible routes. Only one set settles into the exact chorus.", hint: "When two routes seem possible, compare how many beats remain to reach the target." },
+      { seed: 12947, size: 6, roots: [2, 18, 29, 33], mutations: 12, title: "Grand Murmur", copy: "The full gathering sings at once: four soloists, long propagation chains and twelve precise redirections.", hint: "Solve one target region completely at a time, and use Undo rather than disturbing finished routes." }
     ];
 
     const els = {
@@ -107,7 +121,8 @@
       helpButton: document.getElementById("helpButton"),
       helpModal: document.getElementById("helpModal"),
       closeHelpButton: document.getElementById("closeHelpButton"),
-      celebration: document.getElementById("celebration")
+      celebration: document.getElementById("celebration"),
+      versionLabel: document.getElementById("versionLabel")
     };
 
     const game = {
@@ -457,7 +472,8 @@
       game.selectedIndex = null;
       populateLevelSelect();
       renderAll();
-      setStatus(puzzle.startMessage || "Turn only the arrows you need, then run the murmur.");
+      setStatus(puzzle.startMessage || "Turn only the arrows you need, then start the murmur.");
+      setRunButtonLabel();
     }
 
     function renderAll() {
@@ -477,7 +493,7 @@
           : `Puzzle ${game.levelIndex - TUTORIAL_COUNT + 1} of ${levelSpecs.length - TUTORIAL_COUNT}`;
       els.levelTitle.textContent = puzzle.title;
       els.levelCopy.textContent = puzzle.copy;
-      const task = puzzle.task || `Turn no more than ${puzzle.budget} arrow${puzzle.budget === 1 ? "" : "s"}, then run ${puzzle.beats} beat${puzzle.beats === 1 ? "" : "s"}. Make the final board match the target chorus.`;
+      const task = puzzle.task || `Turn no more than ${puzzle.budget} arrow${puzzle.budget === 1 ? "" : "s"}, then press Start murmur. After ${puzzle.beats} beat${puzzle.beats === 1 ? "" : "s"}, make the board match the target chorus.`;
       els.taskText.textContent = task;
       els.mobileTask.textContent = task;
       els.hintText.textContent = puzzle.hint || "Follow each arrow chain backwards from the target region to a ringed soloist.";
@@ -633,6 +649,21 @@
       target?.classList.toggle("listening", on);
     }
 
+    function setRunButtonLabel() {
+      if (game.running) {
+        els.runButton.textContent = "Murmuring…";
+        els.runButton.classList.remove("success-action");
+        return;
+      }
+      if (game.solved) {
+        els.runButton.textContent = (!game.isRandom && game.levelIndex < levelSpecs.length - 1) ? "Next puzzle" : "New puzzle";
+        els.runButton.classList.add("success-action");
+        return;
+      }
+      els.runButton.textContent = game.simulated ? "Try murmur again" : "Start murmur";
+      els.runButton.classList.remove("success-action");
+    }
+
     function rotateListener(index) {
       if (game.running || !isEditable(index)) return;
       if (game.simulated) {
@@ -640,8 +671,7 @@
         game.simulated = false;
         game.solved = false;
         renderBeatTrack(0);
-        els.runButton.textContent = "Run murmur";
-        els.runButton.classList.remove("success-action");
+        setRunButtonLabel();
       }
 
       const options = validDirs(index, game.puzzle.size);
@@ -667,11 +697,12 @@
       renderMeter();
       const redirects = countRedirects();
       if (game.puzzle.tutorialStep && redirects === game.puzzle.budget) {
-        setStatus("Good. Now press Run murmur.", "success");
+        setStatus("Good. Now press Start murmur.", "success");
       } else {
-        setStatus(`${redirects} redirect${redirects === 1 ? "" : "s"} set. Run the murmur when ready.`);
+        setStatus(`${redirects} redirect${redirects === 1 ? "" : "s"} set. Press Start murmur when ready.`);
       }
       playTurnCue(game.states[index]);
+      setRunButtonLabel();
       updateControls();
     }
 
@@ -688,6 +719,7 @@
       renderBoard();
       renderMeter();
       setStatus(game.history.length ? "Last redirect undone." : "Back at the opening arrangement.");
+      setRunButtonLabel();
       updateControls();
     }
 
@@ -701,9 +733,8 @@
       renderBeatTrack(0);
       renderBoard();
       renderMeter();
-      els.runButton.textContent = "Run murmur";
-      els.runButton.classList.remove("success-action");
-      setStatus(game.puzzle.startMessage || "Puzzle reset. Turn only the arrows you need.");
+      setStatus(game.puzzle.startMessage || "Puzzle reset. Turn only the arrows you need, then press Start murmur.");
+      setRunButtonLabel();
       updateControls();
     }
 
@@ -725,6 +756,7 @@
       }
 
       game.running = true;
+      setRunButtonLabel();
       if (game.soundOn) ensureAudio();
       game.simulated = true;
       game.states = [...game.puzzle.initialNotes];
@@ -740,7 +772,7 @@
         const changedIndices = nextStates.map((state, index) => state !== oldStates[index] ? index : -1).filter(index => index >= 0);
         game.states = nextStates;
         renderBoard(changedIndices);
-        playMurmur(nextStates);
+        playMurmur(nextStates, changedIndices, beat);
         await sleep(650);
       }
 
@@ -753,8 +785,7 @@
       if (solved) {
         if (!game.isRandom) saveCompleted(game.puzzle.id);
         setStatus("The chorus has settled into place.", "success");
-        els.runButton.textContent = (!game.isRandom && game.levelIndex < levelSpecs.length - 1) ? "Next murmur" : "New puzzle";
-        els.runButton.classList.add("success-action");
+        setRunButtonLabel();
         celebrate();
         playSuccess();
       } else {
@@ -762,8 +793,7 @@
         setStatus(game.puzzle.tutorialStep
           ? "Not quite. Reset the tutorial and follow the highlighted instruction once more."
           : `${correct} of ${game.states.length} voices match. Turn an opening arrow and try again.`, "fail");
-        els.runButton.textContent = "Run again";
-        els.runButton.classList.remove("success-action");
+        setRunButtonLabel();
       }
       updateControls();
     }
@@ -792,49 +822,79 @@
       const master = ctx.createGain();
       const compressor = ctx.createDynamicsCompressor();
       const ambienceInput = ctx.createGain();
-      const delay = ctx.createDelay(1);
-      const delayFilter = ctx.createBiquadFilter();
-      const feedback = ctx.createGain();
+      const delayA = ctx.createDelay(1);
+      const delayB = ctx.createDelay(1);
+      const filterA = ctx.createBiquadFilter();
+      const filterB = ctx.createBiquadFilter();
+      const feedbackA = ctx.createGain();
+      const feedbackB = ctx.createGain();
       const wet = ctx.createGain();
+      const chorusInput = ctx.createGain();
+      const chorusDelay = ctx.createDelay(0.05);
+      const chorusDepth = ctx.createGain();
+      const chorusLfo = ctx.createOscillator();
+      const chorusWet = ctx.createGain();
 
-      master.gain.value = 0.72;
-      compressor.threshold.value = -20;
-      compressor.knee.value = 16;
-      compressor.ratio.value = 3;
-      compressor.attack.value = 0.01;
-      compressor.release.value = 0.22;
+      master.gain.value = 0.66;
+      compressor.threshold.value = -22;
+      compressor.knee.value = 18;
+      compressor.ratio.value = 3.2;
+      compressor.attack.value = 0.012;
+      compressor.release.value = 0.28;
 
-      delay.delayTime.value = 0.19;
-      delayFilter.type = "lowpass";
-      delayFilter.frequency.value = 2300;
-      delayFilter.Q.value = 0.25;
-      feedback.gain.value = 0.17;
-      wet.gain.value = 0.20;
+      delayA.delayTime.value = 0.185;
+      delayB.delayTime.value = 0.31;
+      filterA.type = "lowpass";
+      filterB.type = "lowpass";
+      filterA.frequency.value = 2600;
+      filterB.frequency.value = 1900;
+      feedbackA.gain.value = 0.13;
+      feedbackB.gain.value = 0.09;
+      wet.gain.value = 0.19;
 
-      ambienceInput.connect(delay);
-      delay.connect(delayFilter);
-      delayFilter.connect(feedback).connect(delay);
-      delayFilter.connect(wet).connect(master);
+      ambienceInput.connect(delayA);
+      ambienceInput.connect(delayB);
+      delayA.connect(filterA);
+      delayB.connect(filterB);
+      filterA.connect(feedbackA).connect(delayA);
+      filterB.connect(feedbackB).connect(delayB);
+      filterA.connect(wet);
+      filterB.connect(wet);
+      wet.connect(master);
+
+      chorusDelay.delayTime.value = 0.014;
+      chorusDepth.gain.value = 0.0025;
+      chorusLfo.type = "sine";
+      chorusLfo.frequency.value = 0.28;
+      chorusLfo.connect(chorusDepth).connect(chorusDelay.delayTime);
+      chorusWet.gain.value = 0.12;
+      chorusInput.connect(chorusDelay).connect(chorusWet).connect(master);
+      chorusLfo.start();
+
       master.connect(compressor).connect(ctx.destination);
 
-      return { master, ambienceInput };
+      return { master, ambienceInput, chorusInput };
     }
 
-    function connectMusicalVoice(node, pan = 0, ambience = 0.18) {
+    function connectMusicalVoice(node, pan = 0, ambience = 0.18, chorus = 0.08) {
       const ctx = ensureAudio();
       if (!ctx || !game.audioBus) return;
       const panner = typeof ctx.createStereoPanner === "function" ? ctx.createStereoPanner() : null;
-      const send = ctx.createGain();
-      send.gain.value = ambience;
+      const ambienceSend = ctx.createGain();
+      const chorusSend = ctx.createGain();
+      ambienceSend.gain.value = ambience;
+      chorusSend.gain.value = chorus;
 
       if (panner) {
         panner.pan.value = pan;
         node.connect(panner);
         panner.connect(game.audioBus.master);
-        panner.connect(send).connect(game.audioBus.ambienceInput);
+        panner.connect(ambienceSend).connect(game.audioBus.ambienceInput);
+        panner.connect(chorusSend).connect(game.audioBus.chorusInput);
       } else {
         node.connect(game.audioBus.master);
-        node.connect(send).connect(game.audioBus.ambienceInput);
+        node.connect(ambienceSend).connect(game.audioBus.ambienceInput);
+        node.connect(chorusSend).connect(game.audioBus.chorusInput);
       }
     }
 
@@ -843,42 +903,81 @@
       if (!ctx) return;
       const start = ctx.currentTime + startOffset;
       const fundamental = ctx.createOscillator();
+      const body = ctx.createOscillator();
       const overtone = ctx.createOscillator();
       const fundamentalGain = ctx.createGain();
+      const bodyGain = ctx.createGain();
       const overtoneGain = ctx.createGain();
       const filter = ctx.createBiquadFilter();
       const envelope = ctx.createGain();
 
       fundamental.type = "sine";
+      body.type = "triangle";
       overtone.type = "sine";
-      fundamental.frequency.setValueAtTime(frequency * 1.012, start);
-      fundamental.frequency.exponentialRampToValueAtTime(frequency, start + 0.055);
-      overtone.frequency.setValueAtTime(frequency * 2.006, start);
-      fundamentalGain.gain.value = 1;
-      overtoneGain.gain.value = 0.10 + brightness * 0.12;
+      fundamental.frequency.setValueAtTime(frequency * 1.018, start);
+      fundamental.frequency.exponentialRampToValueAtTime(frequency, start + 0.065);
+      body.frequency.value = frequency * 0.5;
+      overtone.frequency.value = frequency * 2.997;
+      fundamentalGain.gain.value = 0.88;
+      bodyGain.gain.value = 0.19;
+      overtoneGain.gain.value = 0.035 + brightness * 0.075;
 
       filter.type = "lowpass";
-      filter.Q.value = 0.65;
-      filter.frequency.setValueAtTime(2500 + brightness * 1800, start);
-      filter.frequency.exponentialRampToValueAtTime(1050 + brightness * 650, start + duration);
+      filter.Q.value = 0.72;
+      filter.frequency.setValueAtTime(3000 + brightness * 2400, start);
+      filter.frequency.exponentialRampToValueAtTime(980 + brightness * 720, start + duration);
 
       envelope.gain.setValueAtTime(0.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(volume, start + 0.018);
-      envelope.gain.exponentialRampToValueAtTime(volume * 0.34, start + Math.min(0.16, duration * 0.36));
+      envelope.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+      envelope.gain.exponentialRampToValueAtTime(volume * 0.31, start + Math.min(0.17, duration * 0.34));
       envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
       fundamental.connect(fundamentalGain).connect(filter);
+      body.connect(bodyGain).connect(filter);
       overtone.connect(overtoneGain).connect(filter);
       filter.connect(envelope);
-      connectMusicalVoice(envelope, pan, 0.16 + brightness * 0.08);
+      connectMusicalVoice(envelope, pan, 0.18 + brightness * 0.08, 0.06 + brightness * 0.05);
 
       fundamental.start(start);
+      body.start(start);
       overtone.start(start);
       fundamental.stop(start + duration + 0.04);
+      body.stop(start + duration + 0.04);
       overtone.stop(start + duration + 0.04);
     }
 
-    function playWarmPad(frequency, startOffset = 0, duration = 0.66, volume = 0.012, pan = 0) {
+    function playGlassTone(frequency, startOffset = 0, duration = 0.72, volume = 0.014, pan = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const start = ctx.currentTime + startOffset;
+      const partials = [1, 2.01, 3.98];
+      const mix = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const envelope = ctx.createGain();
+
+      partials.forEach((ratio, index) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = frequency * ratio;
+        gain.gain.value = [1, 0.18, 0.055][index];
+        osc.connect(gain).connect(mix);
+        osc.start(start);
+        osc.stop(start + duration + 0.05);
+      });
+
+      filter.type = "highshelf";
+      filter.frequency.value = 1800;
+      filter.gain.value = -4;
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(volume, start + 0.008);
+      envelope.gain.exponentialRampToValueAtTime(volume * 0.22, start + 0.19);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      mix.connect(filter).connect(envelope);
+      connectMusicalVoice(envelope, pan, 0.33, 0.12);
+    }
+
+    function playWarmPad(frequency, startOffset = 0, duration = 0.76, volume = 0.011, pan = 0) {
       const ctx = ensureAudio();
       if (!ctx) return;
       const start = ctx.currentTime + startOffset;
@@ -893,23 +992,23 @@
       oscillatorB.type = "triangle";
       oscillatorA.frequency.value = frequency;
       oscillatorB.frequency.value = frequency;
-      oscillatorA.detune.value = -4;
-      oscillatorB.detune.value = 4;
-      mixA.gain.value = 0.75;
-      mixB.gain.value = 0.25;
+      oscillatorA.detune.value = -5;
+      oscillatorB.detune.value = 5;
+      mixA.gain.value = 0.8;
+      mixB.gain.value = 0.2;
 
       filter.type = "lowpass";
-      filter.frequency.value = 720;
-      filter.Q.value = 0.4;
+      filter.frequency.value = 680;
+      filter.Q.value = 0.45;
       envelope.gain.setValueAtTime(0.0001, start);
-      envelope.gain.linearRampToValueAtTime(volume, start + 0.11);
-      envelope.gain.setValueAtTime(volume * 0.82, start + duration * 0.48);
+      envelope.gain.linearRampToValueAtTime(volume, start + 0.14);
+      envelope.gain.setValueAtTime(volume * 0.78, start + duration * 0.5);
       envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
 
       oscillatorA.connect(mixA).connect(filter);
       oscillatorB.connect(mixB).connect(filter);
       filter.connect(envelope);
-      connectMusicalVoice(envelope, pan, 0.28);
+      connectMusicalVoice(envelope, pan, 0.30, 0.16);
 
       oscillatorA.start(start);
       oscillatorB.start(start);
@@ -917,7 +1016,7 @@
       oscillatorB.stop(start + duration + 0.05);
     }
 
-    function playMurmur(states) {
+    function playMurmur(states, changedIndices = [], beat = 1) {
       if (!game.soundOn) return;
       const counts = states.reduce((acc, note) => {
         acc[note] = (acc[note] || 0) + 1;
@@ -928,43 +1027,72 @@
 
       notes.forEach((note, index) => {
         const share = counts[note] / total;
-        const pan = notes.length === 1 ? 0 : -0.42 + (index / Math.max(1, notes.length - 1)) * 0.84;
-        const stagger = index * 0.026;
+        const pan = notes.length === 1 ? 0 : -0.38 + (index / Math.max(1, notes.length - 1)) * 0.76;
+        const stagger = index * 0.032;
         playMalletTone(
           NOTES[note].frequency,
           stagger,
-          0.54,
-          0.026 + Math.sqrt(share) * 0.035,
+          0.62,
+          0.021 + Math.sqrt(share) * 0.029,
           pan,
-          0.34 + note * 0.12
+          0.32 + note * 0.11
+        );
+      });
+
+      const size = game.puzzle.size;
+      const melodicCells = changedIndices.length ? changedIndices : states.map((_, index) => index);
+      const step = Math.max(1, Math.ceil(melodicCells.length / 6));
+      melodicCells.filter((_, index) => index % step === 0).slice(0, 6).forEach((cellIndex, phraseIndex) => {
+        const note = states[cellIndex];
+        const row = Math.floor(cellIndex / size);
+        const col = cellIndex % size;
+        const octave = row < size / 2 ? 2 : 1;
+        const pan = size === 1 ? 0 : -0.55 + (col / (size - 1)) * 1.1;
+        const lilt = ((beat + phraseIndex) % 2) * 0.018;
+        playGlassTone(
+          NOTES[note].frequency * octave,
+          0.075 + phraseIndex * 0.058 + lilt,
+          0.66 + phraseIndex * 0.025,
+          0.0085 + (phraseIndex === 0 ? 0.002 : 0),
+          pan
         );
       });
 
       const lowestNote = notes[0] ?? 0;
-      playWarmPad(NOTES[lowestNote].frequency * 0.5, 0.01, 0.62, 0.0095, 0);
+      playWarmPad(NOTES[lowestNote].frequency * 0.5, 0.015, 0.78, 0.0078, -0.05);
+      if (notes.length > 2) {
+        const highestNote = notes[notes.length - 1];
+        playGlassTone(NOTES[highestNote].frequency * 2, 0.22, 0.78, 0.006, 0.28);
+      }
     }
 
     function playTurnCue(note = 0) {
       if (!game.soundOn) return;
       const safeNote = Number.isInteger(note) ? note : 0;
-      playMalletTone(NOTES[safeNote].frequency * 2, 0, 0.19, 0.018, 0, 0.74);
+      playGlassTone(NOTES[safeNote].frequency * 2, 0, 0.34, 0.0095, 0);
+      playMalletTone(NOTES[safeNote].frequency, 0.018, 0.22, 0.009, 0, 0.7);
     }
 
     function playSuccess() {
       if (!game.soundOn) return;
-      const phrase = [0, 1, 2, 3, 0];
+      const phrase = [0, 2, 1, 3, 2, 0];
       phrase.forEach((note, index) => {
-        playMalletTone(
-          NOTES[note].frequency * (index === phrase.length - 1 ? 2 : 1),
-          index * 0.105,
-          index === phrase.length - 1 ? 0.78 : 0.62,
-          index === phrase.length - 1 ? 0.037 : 0.032,
-          -0.32 + index * 0.16,
-          0.58 + index * 0.05
+        const finalNote = index === phrase.length - 1;
+        const octave = finalNote ? 2 : (index >= 3 ? 2 : 1);
+        playGlassTone(
+          NOTES[note].frequency * octave,
+          index * 0.095,
+          finalNote ? 1.05 : 0.76,
+          finalNote ? 0.017 : 0.012,
+          -0.42 + index * 0.17
         );
+        if (index % 2 === 0) {
+          playMalletTone(NOTES[note].frequency, index * 0.095, 0.64, 0.017, -0.25 + index * 0.1, 0.52);
+        }
       });
-      playWarmPad(110, 0, 0.95, 0.014, 0);
-      playWarmPad(164.81, 0.08, 0.88, 0.009, 0.12);
+      playWarmPad(110, 0, 1.25, 0.012, -0.1);
+      playWarmPad(164.81, 0.08, 1.18, 0.008, 0.12);
+      playWarmPad(207.65, 0.16, 1.05, 0.0065, 0.22);
     }
 
     function celebrate() {
@@ -1037,5 +1165,10 @@
       if (event.key === "Enter" && els.helpModal.hidden && document.activeElement?.tagName !== "BUTTON") runMurmur();
     });
 
+    document.title = `Murmur v${APP_VERSION}`;
+    if (els.versionLabel) {
+      els.versionLabel.textContent = `v${APP_VERSION}`;
+      els.versionLabel.setAttribute("aria-label", `Version ${APP_VERSION}`);
+    }
     loadLevel(0);
     if (!safeStorageGet("murmur-v4-seen-help")) openHelp();

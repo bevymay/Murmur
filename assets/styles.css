@@ -754,3 +754,29 @@
     line-height: 1.38;
   }
 }
+
+/* V6 version marker */
+.brand-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.version-label {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 3px 7px 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: rgba(255,255,255,0.34);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+}
+
+@media (max-width: 480px) {
+  .brand-line { gap: 7px; }
+  .version-label { margin-top: 0; font-size: 0.58rem; }
+}
